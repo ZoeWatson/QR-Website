@@ -20,27 +20,22 @@
 
 			<form id="survey-form" novalidate>
 				<div id="questions"></div>
-				<p id="form-error" class="message error" role="alert" hidden></p>
 				<button type="submit" id="send">Send</button>
 			</form>
-		</section>
-
-		<!-- Shown after a response is saved. -->
-		<section id="thanks" hidden>
-			<p class="message success" role="status"><strong>Thank you!</strong> Your answers were saved.</p>
-			<p>You can close this page.</p>
 		</section>
 
 		<!-- Shown when the page was opened without a point in its address. -->
 		<section id="no-place" hidden>
 			<p class="message error" role="alert">This page is opened by scanning a survey QR code. The address does not name a place, so there is nothing to rate.</p>
 		</section>
-
-		<!-- Shown when config.js has no worker address yet. -->
-		<section id="not-set-up" hidden>
-			<p class="message error" role="alert">This survey is not connected to its response store yet, so answers cannot be saved. If you run this survey, see the README for setting up the survey worker.</p>
-		</section>
 	</main>
+
+	<!-- The result of pressing Send ("Data sent!", "Not connected", ...): a pop-up over the form, closed with its button or Escape. -->
+	<dialog id="popup" aria-labelledby="popup-title" aria-describedby="popup-text">
+		<p id="popup-title" class="popup-title"></p>
+		<p id="popup-text" class="popup-text"></p>
+		<form method="dialog"><button id="popup-close" type="submit" autofocus>OK</button></form>
+	</dialog>
 
 	<template id="question-template">
 		<fieldset class="question">

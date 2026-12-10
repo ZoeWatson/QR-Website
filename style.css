@@ -136,6 +136,50 @@ button:disabled {
 	background: var(--success-back);
 }
 
+/* The result pop-up (Send): a fixed width, a thick border and a symbol in its title, so the result is never shown by colour alone. */
+.popup {
+	width: min(22rem, calc(100vw - 2rem));
+	padding: 1rem 1.25rem 1.25rem;
+	border: 4px solid var(--line);
+	border-radius: 0.75rem;
+	color: var(--text);
+	background: #ffffff;
+}
+
+.popup.success {
+	border-color: var(--success);
+}
+
+.popup.error {
+	border-color: var(--error);
+}
+
+.popup::backdrop {
+	background: rgba(0, 0, 0, 0.55);
+}
+
+.popup-title {
+	margin: 0 0 0.5rem;
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+.popup.success .popup-title {
+	color: var(--success);
+}
+
+.popup.error .popup-title {
+	color: var(--error);
+}
+
+.popup-text {
+	margin: 0 0 1rem;
+}
+
+.popup form {
+	text-align: right;
+}
+
 [hidden] {
 	display: none !important;
 }

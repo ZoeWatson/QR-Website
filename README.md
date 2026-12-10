@@ -33,6 +33,9 @@ BuildingView makes it (`Survey/SurveyUrlRules`):
 
 The ids are 32 hexadecimal digits. Without `b` and `p` the page says there is nothing to rate.
 
+Pressing **Send** always answers in a pop-up over the form: "Data sent!" when the worker saved the answers, "Not connected" when `submitUrl` is empty or the
+worker cannot be reached, "Not saved" when the worker refused them, "Not sent yet" when a slider was not moved. After "Data sent!" the sliders start again.
+
 ## Set up the survey worker (once)
 
 You need a Cloudflare account (the free plan is enough). Either route works; the dashboard one needs nothing installed.

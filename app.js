@@ -38,10 +38,6 @@
 		show('no-place');
 		return;
 	}
-	if (!submitUrl) {
-		show('not-set-up');
-		return;
-	}
 
 	/** A random id for this response: a response sent twice (a retry) is counted once by BuildingView. */
 	function makeResponseId() {
@@ -64,13 +60,18 @@
 			+ sign + pad(Math.floor(absolute / 60)) + ':' + pad(absolute % 60);
 	}
 
-	const responseId = makeResponseId();
+	let responseId = makeResponseId();
 	const answered = new Set();
 	const form = document.getElementById('survey-form');
 	const questionList = document.getElementById('questions');
 	const template = document.getElementById('question-template');
-	const formError = document.getElementById('form-error');
 	const sendButton = document.getElementById('send');
+	const popup = document.getElementById('popup');
+	const popupTitle = document.getElementById('popup-title');
+	const popupText = document.getElementById('popup-text');
+	/** Pop-up kinds. The title starts with a symbol so the result is never shown by colour alone. */
+	const POPUP_SENT = { className: 'success', symbol: '✓ ' };
+	const POPUP_PROBLEM = { className: 'error', symbol: '! ' };
 
 	document.getElementById('point-name').textContent = place.pointName || 'This place';
 	document.getElementById('floor-name').textContent = place.floorName ? ' · ' + place.floorName : '';
@@ -106,6 +107,7 @@
 			answered.add(question.column);
 			describe();
 		};
+		slider.addEventListener('reset-answer', describe);
 		slider.addEventListener('input', markAnswered);
 		slider.addEventListener('change', markAnswered);
 		slider.addEventListener('pointerdown', markAnswered);
@@ -118,18 +120,40 @@
 		questionList.appendChild(fieldset);
 	});
 
-	function showError(text) {
-		formError.textContent = text;
-		formError.hidden = false;
+	/** Shows the result of pressing Send over the form. onClose runs when the person closes it (OK or Escape). */
+	function showPopup(kind, title, text, onClose) {
+		popup.className = 'popup ' + kind.className;
+		popupTitle.textContent = kind.symbol + title;
+		popupText.textContent = text;
+		popup.onclose = onClose || null;
+		if (typeof popup.showModal === 'function') {
+			popup.showModal();
+		} else {
+			popup.setAttribute('open', '');
+		}
+	}
+
+	/** After a response is sent the sliders start again, with a new response id, so the same page can send another (a test, or the next person). */
+	function resetForm() {
+		answered.clear();
+		responseId = makeResponseId();
+		for (const slider of form.querySelectorAll('input[type="range"]')) {
+			slider.value = slider.defaultValue;
+			slider.dispatchEvent(new Event('reset-answer'));
+		}
 	}
 
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
-		formError.hidden = true;
 		const missing = QUESTIONS.filter((question) => !answered.has(question.column));
 		if (missing.length > 0) {
-			showError('Please move the slider for: ' + missing.map((question) => question.label).join(' '));
-			document.getElementById('question-' + missing[0].column.toLowerCase()).focus();
+			showPopup(POPUP_PROBLEM, 'Not sent yet', 'Please move the slider for: ' + missing.map((question) => question.label).join(' '), () => {
+				document.getElementById('question-' + missing[0].column.toLowerCase()).focus();
+			});
+			return;
+		}
+		if (!submitUrl) {
+			showPopup(POPUP_PROBLEM, 'Not connected', 'This survey has no response store yet, so nothing was saved. If you run this survey, see the README for setting up the survey worker.');
 			return;
 		}
 
@@ -152,14 +176,27 @@
 		sendButton.textContent = 'Sending…';
 		try {
 			// A form-encoded POST is a "simple" request (no preflight); the worker allows this page's origin to read its answer.
-			const response = await fetch(submitUrl, { method: 'POST', body: body });
-			const result = await response.json();
-			if (!result || result.ok !== true) {
-				throw new Error(result && result.error ? result.error : 'The survey did not accept the answers.');
+			let response;
+			try {
+				response = await fetch(submitUrl, { method: 'POST', body: body });
+			} catch (networkError) {
+				showPopup(POPUP_PROBLEM, 'Not connected', 'The survey could not be reached, so nothing was saved. Check your connection and press Send again.');
+				return;
 			}
-			show('thanks');
-		} catch (error) {
-			showError('Your answers could not be sent (' + error.message + '). Check your connection and press Send again.');
+			let result = null;
+			try {
+				result = await response.json();
+			} catch (parseError) {
+				result = null;
+			}
+			if (!result || result.ok !== true) {
+				const reason = result && result.error ? result.error : 'HTTP ' + response.status;
+				showPopup(POPUP_PROBLEM, 'Not saved', 'The survey did not accept the answers (' + reason + '). Press Send to try again.');
+				return;
+			}
+			showPopup(POPUP_SENT, 'Data sent!', 'Your answers were saved. Thank you!');
+			resetForm();
+		} finally {
 			sendButton.disabled = false;
 			sendButton.textContent = 'Send';
 		}
