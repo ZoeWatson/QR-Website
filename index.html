@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>Rate this space</title>
+	<link rel="stylesheet" href="style.css">
+	<script src="config.js" defer></script>
+	<script src="app.js" defer></script>
+</head>
+<body>
+	<main>
+		<h1>Rate this space</h1>
+
+		<!-- Shown when the page was opened from a QR code (the address names a building and a point). -->
+		<section id="survey" hidden>
+			<p class="place"><span id="point-name"></span><span id="floor-name"></span></p>
+			<p>Three quick questions about how this spot feels right now. Move each slider, then press Send.</p>
+
+			<form id="survey-form" novalidate>
+				<div id="questions"></div>
+				<p id="form-error" class="message error" role="alert" hidden></p>
+				<button type="submit" id="send">Send</button>
+			</form>
+		</section>
+
+		<!-- Shown after a response is saved. -->
+		<section id="thanks" hidden>
+			<p class="message success" role="status"><strong>Thank you!</strong> Your answers were saved.</p>
+			<p>You can close this page.</p>
+		</section>
+
+		<!-- Shown when the page was opened without a point in its address. -->
+		<section id="no-place" hidden>
+			<p class="message error" role="alert">This page is opened by scanning a survey QR code. The address does not name a place, so there is nothing to rate.</p>
+		</section>
+
+		<!-- Shown when config.js has no collector address yet. -->
+		<section id="not-set-up" hidden>
+			<p class="message error" role="alert">This survey is not connected to its response sheet yet, so answers cannot be saved. If you run this survey, see the README for setting up the Google Apps Script.</p>
+		</section>
+	</main>
+
+	<template id="question-template">
+		<fieldset class="question">
+			<legend></legend>
+			<div class="slider-row">
+				<input type="range" min="0" max="100" step="1" value="50">
+				<output aria-live="polite"></output>
+			</div>
+			<div class="ends" aria-hidden="true"><span class="low"></span><span class="high"></span></div>
+		</fieldset>
+	</template>
+</body>
+</html>
