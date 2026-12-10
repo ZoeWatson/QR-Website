@@ -1,5 +1,5 @@
-// The address of the Google Apps Script web app that saves responses to the Google Sheet (it ends in /exec).
-// See README.md, "Set up the response sheet". While it is empty the page says the survey is not connected.
+// Where the page sends answers: the survey worker's /responses address, e.g. https://space-survey.<your subdomain>.workers.dev/responses
+// See README.md, "Set up the survey worker". While it is empty the page says the survey is not connected.
 window.SURVEY_CONFIG = {
-	scriptUrl: ''
+	submitUrl: ''
 };

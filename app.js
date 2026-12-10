@@ -1,7 +1,7 @@
 // The survey form. The QR code's address names the place (see BuildingView's Survey/SurveyUrlRules):
 //   b = building id, p = point id, f = floor id (32 hex digits each), n = point name, fn = floor name, x / y = the point in whole centimetres.
-// The answers go to the Google Apps Script in config.js, which adds one row to the sheet. The column names must match
-// BuildingView's Survey/SurveyCsv and apps-script/Code.gs.
+// The answers go to the survey worker in config.js (worker/index.js, a Cloudflare Worker), which stores them in its D1 database.
+// The field names are the CSV column names of BuildingView's Survey/SurveyCsv and worker/index.js.
 (function () {
 	'use strict';
 
@@ -26,7 +26,7 @@
 		x: params.get('x') || '',
 		y: params.get('y') || ''
 	};
-	const scriptUrl = ((window.SURVEY_CONFIG && window.SURVEY_CONFIG.scriptUrl) || '').trim();
+	const submitUrl = ((window.SURVEY_CONFIG && window.SURVEY_CONFIG.submitUrl) || '').trim();
 
 	function show(id) {
 		for (const section of document.querySelectorAll('main > section')) {
@@ -38,7 +38,7 @@
 		show('no-place');
 		return;
 	}
-	if (!scriptUrl) {
+	if (!submitUrl) {
 		show('not-set-up');
 		return;
 	}
@@ -151,11 +151,11 @@
 		sendButton.disabled = true;
 		sendButton.textContent = 'Sending…';
 		try {
-			// A form-encoded POST is a "simple" request (no preflight); Apps Script answers through a redirect that allows any origin.
-			const response = await fetch(scriptUrl, { method: 'POST', body: body });
+			// A form-encoded POST is a "simple" request (no preflight); the worker allows this page's origin to read its answer.
+			const response = await fetch(submitUrl, { method: 'POST', body: body });
 			const result = await response.json();
 			if (!result || result.ok !== true) {
-				throw new Error(result && result.error ? result.error : 'The sheet did not accept the answers.');
+				throw new Error(result && result.error ? result.error : 'The survey did not accept the answers.');
 			}
 			show('thanks');
 		} catch (error) {

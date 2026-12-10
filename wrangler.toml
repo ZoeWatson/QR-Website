@@ -1,0 +1,16 @@
+# The survey collector (Cloudflare Worker + D1). Used by `npx wrangler deploy`; the dashboard route in README.md needs none of this file.
+name = "space-survey"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The pages allowed to send responses, comma separated (no path, no trailing slash).
+ALLOWED_ORIGINS = "https://zoewatson.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "space-survey"
+# Put the id printed by `npx wrangler d1 create space-survey` here.
+database_id = "REPLACE-WITH-YOUR-D1-DATABASE-ID"
+
+# The read key is a secret, never in this file: npx wrangler secret put READ_TOKEN
